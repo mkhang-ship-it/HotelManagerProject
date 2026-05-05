@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Hotel Booking System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* Admin Specific Styles */
+        .admin-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .admin-sidebar.collapsed {
+            transform: translateX(-260px);
+        }
+
+        .admin-logo {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .admin-logo h4 {
+            margin: 0;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .admin-logo small {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .admin-nav {
+            padding: 1rem 0;
+        }
+
+        .admin-nav-item {
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .admin-nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .admin-nav-item.active {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border-left-color: #0d6efd;
+        }
+
+        .admin-nav-item i {
+            width: 24px;
+            margin-right: 10px;
+        }
+
+        .admin-content {
+            margin-left: 260px;
+            padding: 2rem;
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .admin-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #2d3436;
+            margin: 0;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue { background: rgba(13, 110, 253, 0.1); color: #0d6efd; }
+        .stat-icon.green { background: rgba(25, 135, 84, 0.1); color: #198754; }
+        .stat-icon.orange { background: rgba(253, 126, 20, 0.1); color: #fd7e14; }
+        .stat-icon.purple { background: rgba(111, 66, 193, 0.1); color: #6f42c1; }
+        .stat-icon.red { background: rgba(220, 53, 69, 0.1); color: #dc3545; }
+        .stat-icon.cyan { background: rgba(13, 202, 240, 0.1); color: #0dcaf0; }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3436;
+        }
+
+        .stat-label {
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+
+        /* Table Styles */
+        .admin-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .admin-table thead {
+            background: #f8f9fa;
+        }
+
+        .admin-table thead th {
+            font-weight: 600;
+            color: #2d3436;
+            border: none;
+            padding: 1rem;
+        }
+
+        .admin-table tbody td {
+            vertical-align: middle;
+            border-color: #f1f1f1;
+            padding: 1rem;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Sidebar Toggle */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: #1a1a2e;
+            color: white;
+            border: none;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Modal Styles */
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #f1f1f1;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Action Buttons */
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .admin-sidebar {
+                transform: translateX(-260px);
+            }
+
+            .admin-sidebar.show {
+                transform: translateX(0);
+            }
+
+            .admin-content {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .admin-header h1 {
+                margin-left: 3rem;
+            }
+        }
+
+        /* Pagination */
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .pagination-info {
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+
+        /* Search Input */
+        .search-input {
+            position: relative;
+        }
+
+        .search-input input {
+            padding-left: 2.5rem;
+        }
+
+        .search-input i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #636e72;
+        }
+
+        /* Room Status */
+        .room-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .room-status.available { background: #d4edda; color: #155724; }
+        .room-status.maintenance { background: #fff3cd; color: #856404; }
+        .room-status.occupied { background: #cce5ff; color: #004085; }
+
+        /* Badge styles for roles */
+        .badge-role {
+            padding: 0.35rem 0.65rem;
+            font-size: 0.75rem;
+        }
+
+        /* Revenue Card */
+        .revenue-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .revenue-card .stat-value,
+        .revenue-card .stat-label {
+            color: white;
+        }
+
+        .revenue-card .stat-label {
+            opacity: 0.8;
+        }
+
+        /* Quick Actions */
+        .quick-action-btn {
+            background: white;
+            border: 2px dashed #dee2e6;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-btn:hover {
+            border-color: #0d6efd;
+            background: rgba(13, 110, 253, 0.05);
+        }
+
+        .quick-action-btn i {
+            font-size: 2rem;
+            color: #0d6efd;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" onclick="toggleSidebar()">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-logo">
+            <h4><i class="bi bi-building"></i> HotelAdmin</h4>
+            <small>Management Panel</small>
+        </div>
+
+        <nav class="admin-nav">
+            <div class="admin-nav-item active" data-page="dashboard" onclick="navigateAdmin('dashboard')">
+                <i class="bi bi-grid-1x2"></i> Dashboard
+            </div>
+            <div class="admin-nav-item" data-page="bookings" onclick="navigateAdmin('bookings')">
+                <i class="bi bi-calendar-check"></i> Bookings
+            </div>
+            <div class="admin-nav-item" data-page="rooms" onclick="navigateAdmin('rooms')">
+                <i class="bi bi-door-open"></i> Rooms
+            </div>
+            <div class="admin-nav-item" data-page="room-types" onclick="navigateAdmin('room-types')">
+                <i class="bi bi-stack"></i> Room Types
+            </div>
+            <div class="admin-nav-item" data-page="hotels" onclick="navigateAdmin('hotels')">
+                <i class="bi bi-building"></i> Hotels
+            </div>
+            <div class="admin-nav-item" data-page="customers" onclick="navigateAdmin('customers')">
+                <i class="bi bi-people"></i> Customers
+            </div>
+            <div class="admin-nav-item" data-page="reports" onclick="navigateAdmin('reports')">
+                <i class="bi bi-graph-up"></i> Reports
+            </div>
+            <div class="mt-4 pt-3 border-top border-secondary">
+                <div class="admin-nav-item" onclick="backToSite()">
+                    <i class="bi bi-box-arrow-left"></i> Back to Site
+                </div>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-content">
+        <!-- Toast Notification -->
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+            <div id="adminToast" class="toast" role="alert">
+                <div class="toast-header">
+                    <i class="bi bi-info-circle text-primary me-2"></i>
+                    <strong class="me-auto" id="toastTitle">Notification</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body" id="toastMessage"></div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <section id="page-dashboard" class="admin-page">
+            <div class="admin-header">
+                <h1><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+                <div>
+                    <span class="text-muted">Last updated: </span>
+                    <span id="lastUpdated"></span>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="stat-label mb-1">Total Bookings</p>
+                                <h2 class="stat-value mb-0" id="statTotalBookings">0</h2>
+                            </div>
+                            <div class="stat-icon blue">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="stat-label mb-1">Pending Bookings</p>
+                                <h2 class="stat-value mb-0" id="statPendingBookings">0</h2>
+                            </div>
+                            <div class="stat-icon orange">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="stat-label mb-1">Total Revenue</p>
+                                <h2 class="stat-value mb-0" id="statTotalRevenue">$0</h2>
+                            </div>
+                            <div class="stat-icon green">
+                                <i class="bi bi-currency-dollar"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="stat-label mb-1">Monthly Revenue</p>
+                                <h2 class="stat-value mb-0" id="statMonthlyRevenue">$0</h2>
+                            </div>
+                            <div class="stat-icon purple">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second Row Stats -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="stat-label mb-1">Total Rooms</p>
+                                <h2 class="stat-value mb-0" id="statTotalRooms">0</h2>
+                            </div>
+                            <div class="stat-icon cyan">
+                                <i class="bi bi-door-open"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="stat-label mb-1">Available Rooms</p>
+                                <h2 class="stat-value mb-0" id="statAvailableRooms">0</h2>
+                            </div>
+                            <div class="stat-icon green">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="stat-label mb-1">Today's Check-ins</p>
+                                <h2 class="stat-value mb-0" id="statTodayCheckIns">0</h2>
+                            </div>
+                            <div class="stat-icon blue">
+                                <i class="bi bi-box-arrow-in-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="stat-label mb-1">Total Customers</p>
+                                <h2 class="stat-value mb-0" id="statTotalCustomers">0</h2>
+                            </div>
+                            <div class="stat-icon purple">
+                                <i class="bi bi-people"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Bookings & Quick Actions -->
+            <div class="row g-4">
+                <div class="col-xl-8">
+                    <div class="chart-container">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Bookings</h5>
+                            <button class="btn btn-sm btn-outline-primary" onclick="navigateAdmin('bookings')">View All</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Customer</th>
+                                        <th>Room</th>
+                                        <th>Check-in</th>
+                                        <th>Status</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentBookingsTable">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-4">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="chart-container">
+                        <h5 class="mb-4"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="quick-action-btn" onclick="showAddRoomModal()">
+                                    <i class="bi bi-plus-circle"></i>
+                                    <p class="mb-0 mt-2 small">Add Room</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="quick-action-btn" onclick="showAddHotelModal()">
+                                    <i class="bi bi-building-add"></i>
+                                    <p class="mb-0 mt-2 small">Add Hotel</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="quick-action-btn" onclick="showAddRoomTypeModal()">
+                                    <i class="bi bi-stack"></i>
+                                    <p class="mb-0 mt-2 small">Add Room Type</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="quick-action-btn" onclick="navigateAdmin('reports')">
+                                    <i class="bi bi-file-earmark-bar-graph"></i>
+                                    <p class="mb-0 mt-2 small">View Reports</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bookings Page -->
+        <section id="page-bookings" class="admin-page" style="display: none;">
+            <div class="admin-header">
+                <h1><i class="bi bi-calendar-check me-2"></i>Booking Management</h1>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Search</label>
+                        <div class="search-input">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control" id="bookingSearch" placeholder="Reference or customer...">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="bookingStatusFilter">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="checked_in">Checked In</option>
+                            <option value="checked_out">Checked Out</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-primary w-100" onclick="loadBookings()">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookings Table -->
+            <div class="admin-table">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Customer</th>
+                                <th>Hotel</th>
+                                <th>Room</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsTableBody">
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-wrapper" id="bookingsPagination">
+                <div class="pagination-info">Showing 0 to 0 of 0 entries</div>
+                <nav>
+                    <ul class="pagination mb-0" id="bookingsPaginationList">
+                    </ul>
+                </nav>
+            </div>
+        </section>
+
+        <!-- Rooms Page -->
+        <section id="page-rooms" class="admin-page" style="display: none;">
+            <div class="admin-header">
+                <h1><i class="bi bi-door-open me-2"></i>Room Management</h1>
+                <button class="btn btn-primary" onclick="showAddRoomModal()">
+                    <i class="bi bi-plus-circle me-2"></i>Add Room
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Hotel</label>
+                        <select class="form-select" id="roomHotelFilter">
+                            <option value="">All Hotels</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="roomStatusFilter">
+                            <option value="">All Status</option>
+                            <option value="available">Available</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-primary w-100" onclick="loadRooms()">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rooms Table -->
+            <div class="admin-table">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Room Number</th>
+                                <th>Hotel</th>
+                                <th>Room Type</th>
+                                <th>Floor</th>
+                                <th>Status</th>
+                                <th>Base Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roomsTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-wrapper" id="roomsPagination">
+                <div class="pagination-info">Showing 0 to 0 of 0 entries</div>
+            </div>
+        </section>
+
+        <!-- Room Types Page -->
+        <section id="page-room-types" class="admin-page" style="display: none;">
+            <div class="admin-header">
+                <h1><i class="bi bi-stack me-2"></i>Room Type Management</h1>
+                <button class="btn btn-primary" onclick="showAddRoomTypeModal()">
+                    <i class="bi bi-plus-circle me-2"></i>Add Room Type
+                </button>
+            </div>
+
+            <!-- Room Types Table -->
+            <div class="admin-table">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Base Price</th>
+                                <th>Max Occupancy</th>
+                                <th>Amenities</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roomTypesTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hotels Page -->
+        <section id="page-hotels" class="admin-page" style="display: none;">
+            <div class="admin-header">
+                <h1><i class="bi bi-building me-2"></i>Hotel Management</h1>
+                <button class="btn btn-primary" onclick="showAddHotelModal()">
+                    <i class="bi bi-plus-circle me-2"></i>Add Hotel
+                </button>
+            </div>
+
+            <!-- Hotels Grid -->
+            <div class="row g-4" id="hotelsGrid">
+                <div class="col-12 text-center text-muted py-5">Loading...</div>
+            </div>
+        </section>
+
+        <!-- Customers Page -->
+        <section id="page-customers" class="admin-page" style="display: none;">
+            <div class="admin-header">
+                <h1><i class="bi bi-people me-2"></i>Customer Management</h1>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Search</label>
+                        <div class="search-input">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control" id="customerSearch" placeholder="Name, email or phone...">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-primary w-100" onclick="loadCustomers()">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Table -->
+            <div class="admin-table">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-wrapper" id="customersPagination">
+                <div class="pagination-info">Showing 0 to 0 of 0 entries</div>
+            </div>
+        </section>
+
+        <!-- Reports Page -->
+        <section id="page-reports" class="admin-page" style="display: none;">
+            <div class="admin-header">
+                <h1><i class="bi bi-graph-up me-2"></i>Reports & Analytics</h1>
+            </div>
+
+            <!-- Date Range Filter -->
+            <div class="filter-section">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">From Date</label>
+                        <input type="date" class="form-control" id="reportFromDate">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">To Date</label>
+                        <input type="date" class="form-control" id="reportToDate">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-primary w-100" onclick="loadReports()">
+                            <i class="bi bi-file-earmark-bar-graph"></i> Generate Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Overview -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card revenue-card">
+                        <p class="stat-label mb-1">Total Revenue (Selected Period)</p>
+                        <h2 class="stat-value mb-3" id="reportTotalRevenue">$0</h2>
+                        <small class="opacity-75">Based on completed payments</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <p class="stat-label mb-1">Total Bookings</p>
+                        <h2 class="stat-value mb-3" id="reportTotalBookings">0</h2>
+                        <small class="text-muted">In selected period</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <p class="stat-label mb-1">Avg. Booking Value</p>
+                        <h2 class="stat-value mb-3" id="reportAvgBooking">$0</h2>
+                        <small class="text-muted">Per booking</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-8">
+                    <div class="chart-container">
+                        <h5 class="mb-4"><i class="bi bi-bar-chart me-2"></i>Revenue by Day</h5>
+                        <div id="revenueChart" style="height: 300px;">
+                            <div class="text-center text-muted py-5">
+                                <i class="bi bi-bar-chart" style="font-size: 3rem;"></i>
+                                <p class="mt-2">Select date range and click Generate Report</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="chart-container">
+                        <h5 class="mb-4"><i class="bi bi-pie-chart me-2"></i>Booking Status Breakdown</h5>
+                        <div id="statusChart" style="height: 300px;">
+                            <div class="text-center text-muted py-5">
+                                <p>No data available</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Bookings in Reports -->
+            <div class="chart-container">
+                <h5 class="mb-4"><i class="bi bi-list-ul me-2"></i>Bookings in Selected Period</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Customer</th>
+                                <th>Hotel</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportBookingsTable">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">No bookings in selected period</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Room Modal -->
+    <div class="modal fade" id="addRoomModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Add New Room</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addRoomForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Hotel</label>
+                            <select class="form-select" id="roomHotel" required>
+                                <option value="">Select Hotel</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Room Type</label>
+                            <select class="form-select" id="roomType" required>
+                                <option value="">Select Room Type</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Room Number</label>
+                                    <input type="text" class="form-control" id="roomNumber" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Floor</label>
+                                    <input type="text" class="form-control" id="roomFloor" placeholder="e.g., 1, 2, 3...">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="roomStatus">
+                                <option value="available">Available</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Room</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Hotel Modal -->
+    <div class="modal fade" id="addHotelModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-building-add me-2"></i>Add New Hotel</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addHotelForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Hotel Name</label>
+                            <input type="text" class="form-control" id="hotelName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control" id="hotelAddress" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-control" id="hotelCity" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Star Rating</label>
+                            <select class="form-select" id="hotelStarRating">
+                                <option value="3-Star">3-Star</option>
+                                <option value="4-Star">4-Star</option>
+                                <option value="5-Star" selected>5-Star</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="hotelDescription" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Hotel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Room Type Modal -->
+    <div class="modal fade" id="addRoomTypeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-stack me-2"></i>Add New Room Type</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addRoomTypeForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Type Name</label>
+                            <input type="text" class="form-control" id="roomTypeName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="roomTypeDescription" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Base Price ($)</label>
+                                    <input type="number" class="form-control" id="roomTypePrice" min="0" step="0.01" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Max Occupancy</label>
+                                    <input type="number" class="form-control" id="roomTypeOccupancy" min="1" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Amenities (comma separated)</label>
+                            <input type="text" class="form-control" id="roomTypeAmenities" placeholder="WiFi, TV, Air Conditioning...">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Room Type</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Room Modal -->
+    <div class="modal fade" id="editRoomModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Edit Room</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editRoomForm">
+                    <div class="modal-body">
+                        <input type="hidden" id="editRoomId">
+                        <div class="mb-3">
+                            <label class="form-label">Room Type</label>
+                            <select class="form-select" id="editRoomType" required>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Room Number</label>
+                                    <input type="text" class="form-control" id="editRoomNumber" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Floor</label>
+                                    <input type="text" class="form-control" id="editRoomFloor">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="editRoomStatus">
+                                <option value="available">Available</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div class="modal fade" id="bookingDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-calendar-check me-2"></i>Booking Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="bookingDetailsContent">
+                    Loading...
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Booking Status Modal -->
+    <div class="modal fade" id="updateStatusModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-arrow-repeat me-2"></i>Update Booking Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="updateStatusBookingId">
+                    <p class="mb-3">Booking Reference: <strong id="updateStatusReference"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label">New Status</label>
+                        <select class="form-select" id="updateStatusNewStatus">
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="checked_in">Checked In</option>
+                            <option value="checked_out">Checked Out</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmUpdateStatus()">Update Status</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="shared-data.js"></script>
+    <script src="admin-app.js"></script>
+</body>
+</html>

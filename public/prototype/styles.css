@@ -1,0 +1,408 @@
+/* ========================================
+   Hotel Booking System - Prototype Styles
+   BC00720 - Nguyen Minh Khang
+   Unit 7: SDLC Assignment Part 2
+   ======================================== */
+
+/* Base Styles */
+:root {
+    --primary-color: #0d6efd;
+    --secondary-color: #6c757d;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #0dcaf0;
+    --light-bg: #f8f9fa;
+    --dark-bg: #212529;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f5f5f5;
+}
+
+main {
+    flex: 1;
+}
+
+/* Navigation */
+.navbar {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+
+.nav-link {
+    transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-align: center;
+}
+
+.hero-section h1 {
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.hero-section .lead {
+    font-size: 1.25rem;
+    opacity: 0.9;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.card-img-top {
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px 12px 0 0;
+}
+
+/* Hotel Card */
+.hotel-card {
+    margin-bottom: 1.5rem;
+}
+
+.hotel-card .card-body {
+    padding: 1.5rem;
+}
+
+.hotel-rating {
+    color: #ffc107;
+}
+
+/* Room Card */
+.room-card {
+    background: white;
+}
+
+.room-card .card-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #5a8dee 100%);
+    color: white;
+    padding: 1rem 1.5rem;
+}
+
+.room-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.room-type-badge {
+    font-size: 0.875rem;
+    padding: 0.25rem 0.75rem;
+}
+
+.room-amenities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.amenity-tag {
+    background: var(--light-bg);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: var(--secondary-color);
+}
+
+.room-price {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--success-color);
+}
+
+.price-per-night {
+    font-size: 0.875rem;
+    color: var(--secondary-color);
+}
+
+/* Booking Form */
+.booking-summary {
+    background: var(--light-bg);
+    padding: 1.5rem;
+    border-radius: 12px;
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-confirmed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-checked_in {
+    background: #cce5ff;
+    color: #004085;
+}
+
+.status-checked_out {
+    background: #d6d8db;
+    color: #383d41;
+}
+
+.status-cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* Toast Notifications */
+.toast {
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Form Styles */
+.form-label {
+    font-weight: 500;
+    color: var(--dark-bg);
+    margin-bottom: 0.5rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Button Styles */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #5a8dee 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #5a8dee 0%, var(--primary-color) 100%);
+    transform: translateY(-2px);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, var(--success-color) 0%, #28a745 100%);
+    border: none;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #28a745 0%, var(--success-color) 100%);
+}
+
+.btn-outline-primary {
+    border-width: 2px;
+}
+
+.btn-outline-primary:hover,
+.btn-check:checked + .btn-outline-primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Tab Styles */
+.nav-tabs {
+    border-bottom: 2px solid #dee2e6;
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--secondary-color);
+    font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+    background: transparent;
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 3rem;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--secondary-color);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+/* Booking Detail Card */
+.booking-detail-card {
+    border-left: 4px solid var(--primary-color);
+}
+
+.booking-reference {
+    font-family: 'Courier New', monospace;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+/* Confirmation Modal */
+.modal-header.bg-success {
+    background: linear-gradient(135deg, var(--success-color) 0%, #28a745 100%);
+}
+
+/* Price Summary Card */
+.bg-light {
+    background: var(--light-bg) !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 2rem 1rem !important;
+    }
+    
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+    
+    .card:hover {
+        transform: none;
+    }
+}
+
+/* Date Input Styling */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 4px;
+}
+
+/* Payment Method Buttons */
+.btn-group .btn {
+    padding: 0.75rem 1rem;
+}
+
+.btn-group .btn i {
+    font-size: 1.25rem;
+    margin-bottom: 0.25rem;
+    display: block;
+}
+
+/* Alert Styles */
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+/* Transition Effects */
+.page {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Admin Navigation Link */
+#adminNavItem .nav-link {
+    background: linear-gradient(135deg, #6f42c1 0%, #5a2d91 100%);
+    border-radius: 20px;
+    padding: 0.4rem 1rem !important;
+    margin: auto 0.5rem;
+}
+
+#adminNavItem .nav-link:hover {
+    background: linear-gradient(135deg, #5a2d91 0%, #6f42c1 100%);
+}
+
+/* Toast Error Color */
+.toast.bg-danger .toast-header {
+    background-color: #dc3545;
+    color: white;
+}
+
+.toast.bg-danger .btn-close {
+    filter: invert(1);
+}
+
+/* Modal Payment Button */
+#processPaymentBtn {
+    background: linear-gradient(135deg, var(--success-color) 0%, #28a745 100%);
+    border: none;
+}
+
+#processPaymentBtn:hover {
+    background: linear-gradient(135deg, #28a745 0%, var(--success-color) 100%);
+}
