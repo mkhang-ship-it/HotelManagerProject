@@ -14,18 +14,18 @@
 // In production, this would point to your actual API
 const API_BASE_URL = '/api';
 
-// Demo mode flag - keep false to use real backend APIs
-const DEMO_MODE = true;
+// Demo mode flag - set to false to use real backend APIs
+const DEMO_MODE = false;
 
 // ============================================
 // Mock Data for Demo Mode
 // Uses shared data from shared-data.js
 // ============================================
 const mockData = {
-    hotels: SHARED_HOTELS,
-    roomTypes: SHARED_ROOM_TYPES,
-    rooms: [...SHARED_ROOMS],
-    bookings: [...SHARED_BOOKINGS]
+    hotels: typeof SHARED_HOTELS !== 'undefined' ? SHARED_HOTELS : [],
+    roomTypes: typeof SHARED_ROOM_TYPES !== 'undefined' ? SHARED_ROOM_TYPES : [],
+    rooms: typeof SHARED_ROOMS !== 'undefined' ? [...SHARED_ROOMS] : [],
+    bookings: typeof SHARED_BOOKINGS !== 'undefined' ? [...SHARED_BOOKINGS] : []
 };
 
 // Demo customers for login
@@ -1055,7 +1055,7 @@ async function cancelBooking(reference) {
     }
 
     try {
-        await apiRequest(`/bookings/cancel?reference=${reference}`, { method: 'POST' });
+        await apiRequest(`/bookings/${reference}/cancel`, { method: 'POST' });
         showToast('Booking Cancelled', 'Your booking has been cancelled successfully');
         loadUserBookings();
     } catch (error) {
@@ -1068,7 +1068,7 @@ async function cancelBooking(reference) {
  */
 async function viewBookingDetails(reference) {
     try {
-        const data = await apiRequest(`/bookings/view?reference=${reference}`);
+        const data = await apiRequest(`/bookings/${reference}`);
         const booking = data.booking;
 
         const modalBody = document.getElementById('bookingConfirmationDetails');
@@ -1136,7 +1136,7 @@ async function viewBookingDetails(reference) {
  */
 async function showPaymentModal(reference) {
     try {
-        const data = await apiRequest(`/bookings/view?reference=${reference}`);
+        const data = await apiRequest(`/bookings/${reference}`);
         const booking = data.booking;
 
         if (booking.status === 'confirmed') {
@@ -1232,7 +1232,7 @@ async function processPayment(reference) {
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing Payment...';
 
     try {
-        const data = await apiRequest(`/payments/process?reference=${reference}`, {
+        const data = await apiRequest(`/payments/${reference}/process`, {
             method: 'POST'
         });
 
@@ -1285,7 +1285,7 @@ async function processPayment(reference) {
  */
 async function checkPaymentStatus(reference) {
     try {
-        const data = await apiRequest(`/payments/status?reference=${reference}`);
+        const data = await apiRequest(`/payments/${reference}/status`);
         return data;
     } catch (error) {
         return null;
@@ -1309,6 +1309,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Set up navigation
     document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            navigateTo(this.dataset.page);
+        });
+    });
+
+    // Set up dropdown navigation (My Bookings, Profile, etc.)
+    document.querySelectorAll('.dropdown-item[data-page]').forEach(link => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
             navigateTo(this.dataset.page);

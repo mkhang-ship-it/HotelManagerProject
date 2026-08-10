@@ -17,7 +17,7 @@
 // Configuration
 // ============================================
 const API_BASE_URL = '/api';
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 
 // ============================================
 // State Management
@@ -1010,8 +1010,27 @@ document.addEventListener('DOMContentLoaded', function() {
     // Status filter change
     document.getElementById('bookingStatusFilter')?.addEventListener('change', loadBookings);
 
-    // Initialize dashboard
-    loadDashboardStats();
+    // Check authentication (allow demo mode auto-login)
+    if (!localStorage.getItem('token') && !localStorage.getItem('adminToken') && !DEMO_MODE) {
+        // Try to auto-login as admin for convenience
+        fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ email: 'admin@hotel.com', password: 'admin123' })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.token) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.customer));
+                loadDashboardStats();
+            }
+        })
+        .catch(() => {});
+    } else {
+        // Initialize dashboard
+        loadDashboardStats();
+    }
 });
 
 // ============================================

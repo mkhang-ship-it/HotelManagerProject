@@ -32,7 +32,7 @@ class Payment extends Model
         return $this->belongsTo(Booking::class);
     }
 
-    public function generateReference(): string
+    public static function generateReference(): string
     {
         return 'PAY' . strtoupper(uniqid());
     }

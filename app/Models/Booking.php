@@ -57,7 +57,7 @@ class Booking extends Model
         return $this->check_in_date->diffInDays($this->check_out_date);
     }
 
-    public function generateReference(): string
+    public static function generateReference(): string
     {
         return 'HBK' . strtoupper(uniqid());
     }
